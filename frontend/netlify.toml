@@ -1,0 +1,16 @@
+# ============================================================
+#  Netlify configuration for the frontend.
+# ============================================================
+#  Tells Netlify how to build the site and, importantly, to send
+#  every URL to index.html — that's what makes React Router pages
+#  like /assignment/abc123 work when someone visits them directly.
+# ============================================================
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

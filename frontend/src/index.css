@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Tailwind CSS v4
+   This single line pulls in all of Tailwind's utility classes (like
+   "flex", "text-center", "rounded-xl", "bg-slate-900", etc.) so we can style
+   our app by adding class names directly in the HTML/JSX. No big CSS files.
+   ========================================================================== */
+@import "tailwindcss";
+
+/* Make the "dark:" style prefix respond to a .dark class on the <html> tag,
+   instead of only the system setting. This lets us build a manual dark-mode
+   toggle button that the user controls. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* A few sensible base styles for the whole page. */
+:root {
+  color-scheme: light dark; /* Respect the user's system light/dark preference. */
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  /* Never let the page scroll sideways on a phone. */
+  overflow-x: hidden;
+}
+
+/* Respect the iPhone's notch and home-indicator "safe areas" so our sticky
+   header and content are never hidden behind them. On phones without a notch
+   these values are just 0, so nothing changes. */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

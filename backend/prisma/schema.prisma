@@ -1,0 +1,227 @@
+// ============================================================================
+//  Prisma schema — the "blueprint" of our database.
+// ============================================================================
+//  This file describes WHAT tables exist and WHAT columns they have.
+//  When we run a "migration", Prisma reads this file and creates/updates the
+//  actual database to match. Prisma also generates a type-safe client so our
+//  TypeScript code gets autocomplete and error-checking for every table.
+//
+//  We are using SQLite: the entire database is just one file (prisma/dev.db).
+//  That's perfect for a portfolio project — no separate database server needed.
+// ============================================================================
+
+// 1) GENERATOR — tells Prisma to build the client library we import in code.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 2) DATASOURCE — tells Prisma which database and where it lives.
+//    The URL comes from DATABASE_URL in our .env file.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+//  MODELS  (each "model" becomes one table)
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+//  StudentProfile
+//  ----------------------------------------------------------------------------
+//  There is only ONE student using this app (you!), so this table holds a
+//  single row. We give it a fixed id of "me" — a common trick called a
+//  "singleton". Whenever we need the profile, we look up id = "me".
+// ----------------------------------------------------------------------------
+model StudentProfile {
+  // A unique id for the row. Default "me" because there's only one profile.
+  id String @id @default("me")
+
+  // The student's display name (what the app greets you with).
+  name String @default("Student")
+
+  // Age in years.
+  age Int @default(14)
+
+  // Grade level as text, e.g. "9th Grade".
+  gradeLevel String @default("9th Grade")
+
+  // Learning level: "Beginner", "Intermediate", or "Advanced".
+  learningLevel String @default("Beginner")
+
+  // Preferred explanation styles. SQLite has no "list" column type, so we
+  // store the chosen styles as a comma-separated string, e.g.
+  // "Step-by-step,Detailed,Visual". Our code converts it to/from an array.
+  explanationStyles String @default("Step-by-step")
+
+  // Timestamps: when the row was created and last changed. Prisma fills these
+  // in automatically. Great for showing "last updated" and for analytics.
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------------
+//  Assignment
+//  ----------------------------------------------------------------------------
+//  One row = one assignment you need to do. This is the central table of the
+//  whole app. Later phases (AI Coach, Rubric, Analytics) all connect to it.
+//
+//  NOTE ON "enums": some databases have a special "enum" type for fields that
+//  can only be one of a few values (like status). SQLite doesn't support that,
+//  so we store them as plain text (String) and enforce the allowed values in
+//  our code using Zod. Same safety, simpler database.
+// ----------------------------------------------------------------------------
+model Assignment {
+  id String @id @default(cuid()) // cuid() = a random unique id like "clx123..."
+
+  // ---- What is it? ----
+  title   String // e.g. "Essay on The Outsiders"
+  subject String @default("General") // e.g. "English", "Math"
+  teacher String @default("") // e.g. "Ms. Rivera"
+  type    String @default("Other") // Essay, Lab Report, Presentation, etc.
+
+  // ---- When & how hard? ----
+  dueDate          DateTime? // The "?" means this is OPTIONAL (can be empty).
+  difficulty       String    @default("Medium") // Easy, Medium, Hard
+  estimatedMinutes Int? // Roughly how long it'll take, in minutes.
+
+  // ---- Grades ----
+  targetGrade    Int? // The grade you're AIMING for (e.g. 90).
+  predictedGrade Int? // The grade the AI predicts (filled in later phases).
+  actualGrade    Int? // The real grade you got (you enter it after it's marked).
+
+  // ---- The details (big text boxes) ----
+  instructions String @default("") // What the teacher wrote.
+  rubric       String @default("") // The grading criteria (if any).
+  notes        String @default("") // Your own private notes.
+
+  // ---- Progress ----
+  // Not Started | In Progress | Waiting for Review | Ready to Submit | Completed
+  status String @default("Not Started")
+
+  // ---- Relationships ----
+  // One assignment HAS MANY checklist items. This is a "one-to-many" relation.
+  // Deleting an assignment also deletes its checklist items (onDelete: Cascade).
+  checklist     ChecklistItem[]
+  files         File[] // and HAS MANY uploaded files
+  notifications Notification[] // and HAS MANY reminder notifications
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------------
+//  Notification
+//  ----------------------------------------------------------------------------
+//  An in-app reminder (e.g. "Due in 1 day!"). A background job (node-cron)
+//  creates these by checking due dates. Each reminder KIND is only created once
+//  per assignment, so you don't get spammed.
+// ----------------------------------------------------------------------------
+model Notification {
+  id String @id @default(cuid())
+
+  assignmentId String?
+  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  title   String
+  message String
+  kind    String  @default("due") // "due_3d" | "due_1d" | "due_6h" | "overdue"
+  read    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+// ----------------------------------------------------------------------------
+//  File
+//  ----------------------------------------------------------------------------
+//  One row = one uploaded file (a PDF, Word doc, text file, etc.). We store the
+//  actual file on disk and keep this record with its details plus any text we
+//  managed to extract from it.
+// ----------------------------------------------------------------------------
+model File {
+  id String @id @default(cuid())
+
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  originalName  String // what the student named it, e.g. "essay-prompt.pdf"
+  storedName    String // the safe unique name we saved it as on disk
+  mimeType      String // e.g. "application/pdf"
+  sizeBytes     Int
+  extractedText String  @default("") // the text we pulled out (if any)
+
+  createdAt DateTime @default(now())
+}
+
+// ----------------------------------------------------------------------------
+//  WritingSample
+//  ----------------------------------------------------------------------------
+//  A piece of writing the STUDENT wrote themselves. We analyze all of these
+//  together to understand their personal writing style.
+// ----------------------------------------------------------------------------
+model WritingSample {
+  id        String   @id @default(cuid())
+  title     String   @default("Untitled")
+  text      String
+  createdAt DateTime @default(now())
+}
+
+// ----------------------------------------------------------------------------
+//  WritingProfile
+//  ----------------------------------------------------------------------------
+//  The computed summary of the student's writing style (a single row, like
+//  StudentProfile). Rebuilt whenever samples are added or removed.
+// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+//  GoogleAuth — stores the Google login tokens (for Classroom / Gmail import).
+//  A single row (id="me"). We keep the whole OAuth credentials as JSON text.
+// ----------------------------------------------------------------------------
+model GoogleAuth {
+  id        String   @id @default("me")
+  tokens    String   @default("") // JSON string of the OAuth credentials
+  email     String   @default("") // the connected Google account's email
+  updatedAt DateTime @updatedAt
+}
+
+model WritingProfile {
+  id String @id @default("me") // singleton
+
+  avgSentenceLength     Float @default(0) // words per sentence
+  avgWordLength         Float @default(0) // letters per word
+  vocabularyRichness    Float @default(0) // unique words ÷ total words (0–1)
+  readingLevel          Float @default(0) // US grade level (Flesch–Kincaid)
+  avgParagraphSentences Float @default(0) // sentences per paragraph
+
+  tone         String @default("") // "Casual", "Formal", or "Balanced"
+  styleSummary String @default("") // a friendly description
+
+  sampleCount   Int @default(0)
+  wordsAnalyzed Int @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------------
+//  ChecklistItem
+//  ----------------------------------------------------------------------------
+//  One row = one thing to do / one grading criterion for an assignment.
+//  These come from either the rubric (parsed) or an auto-generated list, and
+//  the student ticks them off as they work.
+// ----------------------------------------------------------------------------
+model ChecklistItem {
+  id String @id @default(cuid())
+
+  // Which assignment this item belongs to (the "foreign key" link).
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  text   String // e.g. "Include a clear thesis statement"
+  points Int? // e.g. 10 (from a rubric), or empty
+  done   Boolean @default(false) // has the student checked it off?
+  order  Int     @default(0) // display order (0, 1, 2, …)
+
+  // Where this item came from: "rubric", "generated", or "manual".
+  source String @default("generated")
+
+  createdAt DateTime @default(now())
+}

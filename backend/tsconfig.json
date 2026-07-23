@@ -1,0 +1,19 @@
+{
+  // TypeScript configuration for the backend.
+  // TypeScript is JavaScript + type-checking. It catches mistakes (like passing
+  // a number where text is expected) BEFORE the code ever runs.
+  "compilerOptions": {
+    "target": "ES2022",           // Which JavaScript features we can use.
+    "module": "ESNext",           // Use modern "import/export" syntax.
+    "moduleResolution": "Bundler", // How to find files when we "import" them.
+    "outDir": "dist",             // Where compiled JS goes when we build for production.
+    "rootDir": "src",             // Where our source code lives.
+    "strict": true,               // Turn on ALL safety checks (recommended).
+    "esModuleInterop": true,      // Makes importing older libraries smooth.
+    "skipLibCheck": true,         // Don't re-check library types (faster).
+    "forceConsistentCasingInFileNames": true, // "File.ts" and "file.ts" are different.
+    "resolveJsonModule": true,    // Lets us import .json files directly.
+    "sourceMap": true             // Helps show real line numbers in errors.
+  },
+  "include": ["src"] // Only look inside the "src" folder.
+}

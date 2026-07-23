@@ -1,0 +1,27 @@
+# ===== Dependencies (downloaded, never saved to git) =====
+node_modules/
+**/node_modules/
+
+# ===== Secrets & environment files =====
+.env
+**/.env
+!**/.env.example
+
+# ===== Build output =====
+dist/
+**/dist/
+build/
+
+# ===== Database files (local SQLite) =====
+*.db
+*.db-journal
+**/*.db
+**/*.db-journal
+
+# ===== Uploaded files (user assignment files) =====
+uploads/
+**/uploads/
+
+# ===== Logs & OS junk =====
+*.log
+.DS_Store

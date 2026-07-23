@@ -1,0 +1,16 @@
+{
+  "name": "ai-study-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Assignment Dashboard + Study Coach — a full-stack AI engineering portfolio project.",
+  "scripts": {
+    "//": "These scripts let you control BOTH servers from the project root.",
+    "dev": "concurrently -n backend,frontend -c blue,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}
