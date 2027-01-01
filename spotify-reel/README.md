@@ -21,3 +21,4 @@ Fast cut: one visible finger, one continuous camera. `beats.json` is the single 
 3D phone, colour floods per song, full end screen, timed to "Where You Are" at 126 BPM. `beats.json` is the single clock.
 - `drop/audio/song.wav` is the owner's own recording and is deliberately not in git (commercial music). `score.py` needs it to build the mix; it also writes `sfx_only.wav`
 - Sound effects: CC0 recordings, same sources as `rush/`
+- `drop/assets/covers/` holds the official album artwork and is not in git (rights belong to the labels); without it the film falls back to the stock photos in `drop/assets/`

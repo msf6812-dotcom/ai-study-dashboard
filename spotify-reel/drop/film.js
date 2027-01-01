@@ -6,7 +6,7 @@ const SOFT={stiffness:170,damping:22},SNAP={stiffness:420,damping:32},JELLY={sti
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 let T,P,bg,bx,logo,art=[],small=[],round=[];
 // ---------------------------------------------------------------- light
-const COL={green:[24,165,82],club:[58,66,225],gold:[205,142,20],fire:[225,84,26],space:[128,54,215],red:[215,30,52],cyan:[16,150,200],pink:[215,44,140],deep:[34,74,190]};
+const COL={green:[24,165,82],club:[58,66,225],gold:[205,142,20],fire:[225,84,26],space:[128,54,215],red:[215,30,52],cyan:[16,150,200],pink:[215,44,140],deep:[34,74,190],lime:[150,185,22],silver:[120,128,150],steel:[44,120,190]};
 let ID,AQ=-1,AC,FLOOD;
 const mixc=(a,b,p)=>[0,1,2].map(i=>lerp(a[i],b[i],p));
 function colorAt(t){let c=COL.green;for(const[a,k]of FLOOD)c=mixc(c,k,clamp((t-a)/.22));return c;}
@@ -143,7 +143,7 @@ function draw(c,u,t){aurora(c,t);const q=camera(t),st=phoneState(t),K=colorAt(t)
 }
 const SLOW=[[4.1,7],[8.8,9.9],[12.1,13.9],[22.6,24.9],[26.8,28.8],[37.2,39.9],[43.9,44.1]];
 M.film({fonts:[500,600,700,800].map(w=>font(40,w,'UI')),shutter:.6,samples:t=>SLOW.some(([a,e])=>t>=b(a)&&t<b(e))?4:8,
- async init(){T=(await (await fetch('beats.json')).json()).T;P=T.P;FLOOD=[[T.play,COL.club],[T.flicks[0],COL.gold],[T.flicks[1],COL.fire],[T.flicks[2],COL.space],[T.flicks[3],COL.red],[T.flicks[4],COL.cyan],[T.flicks[5],COL.gold],[T.flicks[6],COL.pink],[T.wall,COL.deep],[T.ring,COL.pink],[T.storm,COL.space],[T.hits[1],COL.fire],[T.hits[3],COL.cyan],[T.logo,COL.green]];
+ async init(){T=(await (await fetch('beats.json')).json()).T;P=T.P;FLOOD=[[T.play,COL.lime],[T.flicks[0],COL.gold],[T.flicks[1],COL.club],[T.flicks[2],COL.pink],[T.flicks[3],COL.red],[T.flicks[4],COL.cyan],[T.flicks[5],COL.silver],[T.flicks[6],COL.steel],[T.wall,COL.deep],[T.ring,COL.pink],[T.storm,COL.space],[T.hits[1],COL.fire],[T.hits[3],COL.cyan],[T.logo,COL.green]];
   bg=cv(108,192);bx=bg.getContext('2d');logo=new Image();logo.src='assets/logo.png';await logo.decode();tex=cv(PW*TX,PH*TX);tx=tex.getContext('2d');
-  art=await Promise.all([...Array(14).keys()].map(async n=>{const im=new Image();im.src=`assets/c${n}.jpg`;await im.decode();const k=cv(800,800);k.getContext('2d').drawImage(im,0,0,800,800);return k;}));small=art.map(a=>{const k=cv(330,330),c=k.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(a,0,0,330,330);return k;});round=art.map((_,i)=>{const k=cv(700,700);cover(k.getContext('2d'),i,350,350,700,50);return k;});
+  art=await Promise.all([...Array(14).keys()].map(async n=>{const im=new Image();im.src=`assets/covers/c${n}.jpg`;try{await im.decode();}catch{im.src=`assets/c${n}.jpg`;await im.decode();}const k=cv(800,800);k.getContext('2d').drawImage(im,0,0,800,800);return k;}));small=art.map(a=>{const k=cv(330,330),c=k.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(a,0,0,330,330);return k;});round=art.map((_,i)=>{const k=cv(700,700);cover(k.getContext('2d'),i,350,350,700,50);return k;});
   backT=cv(PW,PH);const c=backT.getContext('2d');M.rrect(c,0,0,PW,PH,PR);const g=c.createLinearGradient(0,0,PW,PH);g.addColorStop(0,'#3a423f');g.addColorStop(.5,'#151a18');g.addColorStop(1,'#2b3330');c.fillStyle=g;c.fill();c.fillStyle='#0c100e';M.rrect(c,54,54,210,330,105);c.fill();for(const y of[159,279]){c.fillStyle='#1d2623';c.beginPath();c.arc(159,y,72,0,TAU);c.fill();c.fillStyle='#05080a';c.beginPath();c.arc(159,y,48,0,TAU);c.fill();c.fillStyle='rgba(150,200,255,.35)';c.beginPath();c.arc(143,y-16,13,0,TAU);c.fill();}mark(c,PW/2,PH/2,120,1,0);},draw});
