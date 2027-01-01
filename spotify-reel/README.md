@@ -11,3 +11,8 @@ Dark glass look, sound effects over a synthesized water ambience, no music. Fan-
 - `glass/film.js`: the film. `glass/assets/logo.png` is the Spotify logo image supplied by the project owner (cropped only); Spotify owns that trademark
 - `glass/assets/c0-c4.jpg`: Unsplash photos (Unsplash License), ids 1470229722913-7c0e2dbbafd3, 1604495772376-9657f0035eb5, 1514525253161-7a46d19cd819, 1502134249126-9f3755a50d78, 1519501025264-65ba15a82390. They are stand-ins, not official cover art
 - Type: Figtree (OFL)
+
+## Rush (`rush/`), the current version: 20.4 s, 9:16, 60 fps
+Fast cut: one visible finger, one continuous camera. `beats.json` is the single clock that both `film.js` and `audio/score.py` read.
+- Sound is built only from CC0 recordings in `rush/audio/rec/`, no synth tones or chimes: finger on a phone, underwater and water drops by Joseph Sardin (BigSoundBank.com), everything else from SFX Kit by Wyzowl
+- Extra covers `c5-c13.jpg` are Unsplash photos (Unsplash License), stand-ins and not official cover art
