@@ -1,1 +1,9 @@
-{"title":"One Tap","duration":24,"formats":["9x16"],"poster":10.5}
+{
+ "title": "One Tap",
+ "duration": 24,
+ "formats": [
+  "9x16"
+ ],
+ "poster": 10.5,
+ "logo": "assets/logo.png"
+}
