@@ -16,3 +16,8 @@ Dark glass look, sound effects over a synthesized water ambience, no music. Fan-
 Fast cut: one visible finger, one continuous camera. `beats.json` is the single clock that both `film.js` and `audio/score.py` read.
 - Sound is built only from CC0 recordings in `rush/audio/rec/`, no synth tones or chimes: finger on a phone, underwater and water drops by Joseph Sardin (BigSoundBank.com), everything else from SFX Kit by Wyzowl
 - Extra covers `c5-c13.jpg` are Unsplash photos (Unsplash License), stand-ins and not official cover art
+
+## Drop (`drop/`), the current version: 21 s, 9:16, 60 fps
+3D phone, colour floods per song, full end screen, timed to "Where You Are" at 126 BPM. `beats.json` is the single clock.
+- `drop/audio/song.wav` is the owner's own recording and is deliberately not in git (commercial music). `score.py` needs it to build the mix; it also writes `sfx_only.wav`
+- Sound effects: CC0 recordings, same sources as `rush/`
