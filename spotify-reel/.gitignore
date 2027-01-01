@@ -1,3 +1,4 @@
 node_modules/
 out/
 film/audio/*.wav
+*.mp4
