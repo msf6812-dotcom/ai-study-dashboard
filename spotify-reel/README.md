@@ -4,3 +4,10 @@ Original visuals, music and sound design, all generated from code. Not affiliate
 - `film/film.js`, `film/sets.js`: every scene as a pure function of time (canvas + three.js)
 - Renders (`press-play.mp4`, `press-play-sfx-only.mp4`) are about 75 MB each and are not kept in git
 Display type: Anybody (OFL). Small type: Instrument Sans (OFL).
+
+## One Tap (`glass/`), the current version: 24 s, 9:16, 60 fps
+Dark glass look, sound effects over a synthesized water ambience, no music. Fan-made concept, not affiliated with Spotify.
+- `glass/audio/score.py`: all sound design (reuses helpers from `film/audio/score.py`)
+- `glass/film.js`: the film. An official logo file can be added as `"logo": "assets/<file>"` in `glass/film.json`
+- `glass/assets/c0-c4.jpg`: Unsplash photos (Unsplash License), ids 1470229722913-7c0e2dbbafd3, 1604495772376-9657f0035eb5, 1514525253161-7a46d19cd819, 1502134249126-9f3755a50d78, 1519501025264-65ba15a82390. They are stand-ins, not official cover art
+- Type: Figtree (OFL)

@@ -2,3 +2,4 @@ node_modules/
 out/
 film/audio/*.wav
 *.mp4
+glass/audio/*.wav
