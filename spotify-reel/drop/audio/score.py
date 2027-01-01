@@ -84,6 +84,8 @@ for i in range(14): S('foley-card-touch',T['logo']+.04+.035*i,.34-.012*i,r.unifo
 S('swish-soft',T['tag']+.02,.42,(-.3,.3));S('foley-plastic-touch',b(38)+.03,.6);S('swish-soft',b(38),.3)
 tap(T['end'],1.2,.05,.75);hit(T['end'],1.1);S('whoosh-slow-hard',T['end']+.28,.60,(-.8,.8),1.1);blop(T['end']+.06,.5,2,0,1)
 for i in range(24): S('foley-card-slide',T['end']+.15+1.6*(i/24)**.8,.20,np.sin(i*1.7)*.9,.95+.025*i,name='end wall races')
+S('whoosh-slow-hard',20.72,.70,(.8,-.8),1.2);S('whoosh-medium-hard',20.62,.45,(-.7,.7))
+for i in range(9): S('foley-card-slide',20.45+.05*i,.30,r.uniform(-.9,.9),.9+.04*i,name='loop back to start')
 # ================================================================ the song, cut on its own grid: the drop lands on the play tap
 from scipy.signal import fftconvolve
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
