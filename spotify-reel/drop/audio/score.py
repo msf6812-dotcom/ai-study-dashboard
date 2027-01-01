@@ -50,7 +50,7 @@ def blop(t,g,i=0,pan=0,k=1):
 def drop(t,g,i=0,pan=0,k=1):
     a=[.165,1.595,3.03,4.46,5.885,7.32,8.755,10.2,11.64,13.08][i%10];x=load('drops')[int((a-.02)*SR):int((a+.11)*SR)].copy();x[-2500:]*=np.linspace(1,0,2500);put(filt(rate(x,k),150,7000),t,g,pan,.15,.35,'water drop',.03)
 # ================================================================ timed to the song: every move sits on its beat
-P=T['P'];b=lambda x:x*P
+P=T['P'];N_=lambda x:x*P;b=lambda n:(n+(0 if n<20.9 else 4 if n<29.6 else 6 if n<34.9 else 8))*P
 def hit(t,g,sub=0,pan=0): S('impact-medium-hard',t,.55*g,pan);S('impact-heavy-hard',t,.55*g,pan,lo=90,hl=.05);S('foley-card-touch',t,.5*g,pan,.8)
 for i in range(16): S('swipe-fast-firm',.04+.80*(i/16)**.85,.16+.02*i,r.uniform(-.9,.9),.85+.04*i,name='covers rush in');S('foley-card-slide',.08+.80*(i/16)**.8,.20+.02*i,r.uniform(-.9,.9),.9+.03*i)
 S('reverse-whoosh-medium-strong',T['slam']-.02,.62,(-.5,0));hit(T['slam'],1.25);S('impact-deep-hard',T['slam'],1.0,hl=.15);blop(T['slam']+.05,.34,0)
@@ -61,7 +61,7 @@ for i,t in enumerate(T['rows']): S('foley-card-slide',t+.03,.34,-.3+.15*i,1+.05*
 tap(T['pick'],1.0,-.15,.6);S('whoosh-medium-hard',T['pick']+.15,.58,(-.5,.5));S('impact-medium-firm',T['card'],.45)
 for i,t in enumerate(T['bits']): S('foley-card-touch',t+.03,.38,(-.35,.1,.3)[i],.95+.1*i)
 S('reverse-whoosh-long-strong',T['play']-.03,.55,(-.4,.1))
-tap(T['play'],1.15,0,.7);hit(T['play'],1.3);S('whoosh-fast-hard',T['play']+.10,.62,(-.5,.5));S('whoosh-slow-hard',T['play']+.35,.42,(.7,-.7),1.1)
+tap(T['play'],1.15,0,.7);hit(T['play'],.95);S('whoosh-fast-hard',T['play']+.10,.62,(-.5,.5));S('whoosh-slow-hard',T['play']+.35,.42,(.7,-.7),1.1)
 for i in range(10): S('foley-card-slide',T['play']+.05+.05*i,.26,r.uniform(-.9,.9),.9+.05*i,name='covers burst')
 S('swish-medium',b(11.75),.40,(.3,-.3))
 for i,t in enumerate(T['ticks']): S('click-rocker-soft',t,.85+.15*(i%4==0),-.5+i/15,.94+.018*i,name='scrub tick')
@@ -75,6 +75,9 @@ hit(T['ring'],1.2);S('whoosh-fast-hard',T['ring']+.08,.55,(0,.5));blop(T['ring']
 c0,c1=T['count'];n=32
 for i in range(n): q=np.interp((i+.5)/n,[4*x**3 if x<.5 else 1-(2-2*x)**3/2 for x in np.linspace(0,1,200)],np.linspace(0,1,200)); S('click-rocker-soft',c0+(c1-c0)*q,.62+.2*i/n,.4*np.sin(i*.7),.9+.012*i,name='count tick')
 S('reverse-whoosh-short-strong',c1-.01,.45);hit(c1,1.1)
+for i,t in enumerate(T['three']): tap(t,1.1,0,.7);hit(t,.75+.15*i);S('swish-hard',t+.12,.40,(-.6,.6) if i%2 else (.6,-.6),1+.06*i,name='count in')
+for i in range(18): S('foley-card-slide',N_(33)+1.35*(i/18)**.7,.20+.012*i,np.sin(i*1.9)*(.9-.045*i),.85+.03*i,name='covers pulled in')
+S('reverse-whoosh-long-strong',T['storm']-.02,.85,(-.5,0));hit(T['storm'],1.5);S('impact-deep-hard',T['storm'],1.1,hl=.2);S('whoosh-fast-hard',T['storm']+.09,.7,(-.6,.6))
 S('whoosh-slow-hard',T['storm']+.25,.70,(-.8,.8));
 for i,t in enumerate(T['hits']): S('whoosh-medium-hard',t+.02,.62,((-.9,.9),(.9,-.9))[i%2],1+.08*i);hit(t,.62+.06*i,0,(-.3,.3)[i%2])
 for i in range(22): S('foley-card-slide',T['storm']+.1+(T['gather']-T['storm'])*(i/22)**.8,.24+.01*i,np.sin(i*1.3)*.9,.85+.03*i,name='covers spiral')
@@ -84,29 +87,19 @@ for i in range(14): S('foley-card-touch',T['logo']+.04+.035*i,.34-.012*i,r.unifo
 S('swish-soft',T['tag']+.02,.42,(-.3,.3));S('foley-plastic-touch',b(38)+.03,.6);S('swish-soft',b(38),.3)
 tap(T['end'],1.2,.05,.75);hit(T['end'],1.1);S('whoosh-slow-hard',T['end']+.28,.60,(-.8,.8),1.1);blop(T['end']+.06,.5,2,0,1)
 for i in range(24): S('foley-card-slide',T['end']+.15+1.6*(i/24)**.8,.20,np.sin(i*1.7)*.9,.95+.025*i,name='end wall races')
-S('whoosh-slow-hard',20.72,.70,(.8,-.8),1.2);S('whoosh-medium-hard',20.62,.45,(-.7,.7))
-for i in range(9): S('foley-card-slide',20.45+.05*i,.30,r.uniform(-.9,.9),.9+.04*i,name='loop back to start')
+S('whoosh-slow-hard',DUR-.28,.70,(.8,-.8),1.2);S('whoosh-medium-hard',DUR-.38,.45,(-.7,.7))
+for i in range(9): S('foley-card-slide',DUR-.55+.05*i,.30,r.uniform(-.9,.9),.9+.04*i,name='loop back to start')
 # ================================================================ the song, cut on its own grid: the drop lands on the play tap
 from scipy.signal import fftconvolve
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
 sr,so=wavfile.read(H+'/song.wav');so=so.astype(float).T/32768
 k0=int(17.854*SR)   # attack of the first kick, measured; every later kick sits within 4 ms of the 126 BPM grid
-song=np.zeros((2,N));p0=int(round(T['play']*SR));src=k0-p0;song[:,:p0]=so[:,src:src+p0]
-# nothing repeats: 16 beats of the drop, then the verse that comes before the build in the recording. It runs out
-# exactly where the film starts, so a replay carries the song straight on.
-B=P*SR;j0=p0+int(round(16*B));song[:,p0:j0]=so[:,k0:k0+j0-p0]
-v0=k0-int(round(28*B));n=N-j0;verse=so[:,v0:v0+n].copy()
-rms=lambda x:np.sqrt((x**2).mean())
-verse*=.62*rms(so[:,k0:k0+j0-p0])/rms(verse)                      # lift it towards the drop
-X=int(.03*SR);verse[:,:X]*=np.sin(np.linspace(0,np.pi/2,X));song[:,j0:]=verse
-tl=int(.5*B);song[:,j0:j0+tl]+=so[:,k0+j0-p0:k0+j0-p0+tl]*np.cos(np.linspace(0,np.pi/2,tl))   # the drop rings out under the join
-low=signal.sosfiltfilt(signal.butter(4,130,'low',fs=SR,output='sos'),so);kl=int(.20*SR);kw=np.ones(kl);kw[:48]=np.linspace(0,1,48);kw[-int(.08*SR):]=np.cos(np.linspace(0,np.pi/2,int(.08*SR)))
-for q in range(1,16):                                                # the song's own kick keeps going, and leaves two beats early for the loop
-    a=j0+int(round(q*B));b_=k0+int(round(q%16*B));song[:,a:a+kl]+=low[:,b_:b_+kl]*kw*.9
-print('drop found at %.3f s in the recording'%(k0/SR))
-pre_=np.linspace(0,1,p0)**2;song[:,:p0]*=(.9+.9*(1-pre_)*0+.75)          # lift the quiet intro a little so the build is heard on a phone
-song[:,:int(.05*SR)]*=np.linspace(0,1,int(.05*SR))
-song/=rms(song[:,p0:j0])*.97
+# the recording plays once from its first sound to its last, uncut; only the silence before it is skipped
+p0=int(round(T['storm']*SR));src=k0-p0;song=np.zeros((2,N));m=min(N,so.shape[1]-src);song[:,:m]=so[:,src:src+m]
+rms=lambda x:np.sqrt((x**2).mean());ref=rms(song[:,p0:])
+print('recording used: %.3f to %.3f of %.3f s, drop at %.3f s in the film'%(src/SR,(src+m)/SR,so.shape[1]/SR,p0/SR))
+song*=np.interp(np.arange(N)/SR,[0,N_(34),N_(35)],[1.6,1.6,1.0])             # the vocal before the drop is mastered low; lift it for phone speakers
+song/=ref
 sfx=(DRY+fftconvolve(RM,ROOM,axes=1)[:,:DRY.shape[1]]+fftconvolve(HL,HALL,axes=1)[:,:DRY.shape[1]]*1.1)[:,:N];sfx=filt(sfx,40)
 # the song's mids and highs step back for a moment under each effect; its kick and bass never move
 env=maximum_filter1d(np.abs(filt(sfx,500)).max(0),int(.02*SR));env=uniform_filter1d(env,int(.03*SR));duck=1-.42*np.clip(env/.30,0,1)

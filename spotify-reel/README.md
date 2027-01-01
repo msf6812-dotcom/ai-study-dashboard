@@ -17,8 +17,8 @@ Fast cut: one visible finger, one continuous camera. `beats.json` is the single 
 - Sound is built only from CC0 recordings in `rush/audio/rec/`, no synth tones or chimes: finger on a phone, underwater and water drops by Joseph Sardin (BigSoundBank.com), everything else from SFX Kit by Wyzowl
 - Extra covers `c5-c13.jpg` are Unsplash photos (Unsplash License), stand-ins and not official cover art
 
-## Drop (`drop/`), the current version: 21 s, 9:16, 60 fps
-Full-screen interface (no device), colour floods per song, full end screen, timed to "Where You Are" at 126 BPM. `beats.json` is the single clock.
+## Drop (`drop/`), the current version: 25.85 s, 9:16, 60 fps
+Full-screen interface (no device), colour floods per song, full end screen, timed to "Where You Are" at 126 BPM. The recording plays once, uncut; its drop is beat 36 (17.14 s). `beats.json` is the single clock.
 - `drop/audio/song.wav` is the owner's own recording and is deliberately not in git (commercial music). `score.py` needs it to build the mix; it also writes `sfx_only.wav`
 - Sound effects: CC0 recordings, same sources as `rush/`
 - `drop/assets/covers/` holds the official album artwork and is not in git (rights belong to the labels); without it the film falls back to the stock photos in `drop/assets/`
