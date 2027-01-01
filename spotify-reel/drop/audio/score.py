@@ -91,20 +91,27 @@ from scipy.signal import fftconvolve
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
 sr,so=wavfile.read(H+'/song.wav');so=so.astype(float).T/32768
 k0=int(17.854*SR)   # attack of the first kick, measured; every later kick sits within 4 ms of the 126 BPM grid
-LP=int(round(16*P*SR));song=np.zeros((2,N));p0=int(round(T['play']*SR));src=k0-p0;song[:,:p0]=so[:,src:src+p0];X=int(.006*SR);at=p0
-while at<N:          # the 16 beats after the drop, repeated on the beat with a tiny crossfade
-    m=min(LP,N-at);song[:,at:at+m]=so[:,k0:k0+m]
-    if at>p0: w=np.linspace(0,1,X);song[:,at-X:at]=song[:,at-X:at]*(1-w)+so[:,k0-X:k0]*w
-    at+=LP
+song=np.zeros((2,N));p0=int(round(T['play']*SR));src=k0-p0;song[:,:p0]=so[:,src:src+p0]
+# nothing repeats: 16 beats of the drop, then the verse that comes before the build in the recording. It runs out
+# exactly where the film starts, so a replay carries the song straight on.
+B=P*SR;j0=p0+int(round(16*B));song[:,p0:j0]=so[:,k0:k0+j0-p0]
+v0=k0-int(round(28*B));n=N-j0;verse=so[:,v0:v0+n].copy()
+rms=lambda x:np.sqrt((x**2).mean())
+verse*=.62*rms(so[:,k0:k0+j0-p0])/rms(verse)                      # lift it towards the drop
+X=int(.03*SR);verse[:,:X]*=np.sin(np.linspace(0,np.pi/2,X));song[:,j0:]=verse
+tl=int(.5*B);song[:,j0:j0+tl]+=so[:,k0+j0-p0:k0+j0-p0+tl]*np.cos(np.linspace(0,np.pi/2,tl))   # the drop rings out under the join
+low=signal.sosfiltfilt(signal.butter(4,130,'low',fs=SR,output='sos'),so);kl=int(.20*SR);kw=np.ones(kl);kw[:48]=np.linspace(0,1,48);kw[-int(.08*SR):]=np.cos(np.linspace(0,np.pi/2,int(.08*SR)))
+for q in range(1,16):                                                # the song's own kick keeps going, and leaves two beats early for the loop
+    a=j0+int(round(q*B));b_=k0+int(round(q%16*B));song[:,a:a+kl]+=low[:,b_:b_+kl]*kw*.9
 print('drop found at %.3f s in the recording'%(k0/SR))
 pre_=np.linspace(0,1,p0)**2;song[:,:p0]*=(.9+.9*(1-pre_)*0+.75)          # lift the quiet intro a little so the build is heard on a phone
 song[:,:int(.05*SR)]*=np.linspace(0,1,int(.05*SR))
-song/=np.sqrt((song[:,p0:]**2).mean())
+song/=rms(song[:,p0:j0])*.97
 sfx=(DRY+fftconvolve(RM,ROOM,axes=1)[:,:DRY.shape[1]]+fftconvolve(HL,HALL,axes=1)[:,:DRY.shape[1]]*1.1)[:,:N];sfx=filt(sfx,40)
 # the song's mids and highs step back for a moment under each effect; its kick and bass never move
 env=maximum_filter1d(np.abs(filt(sfx,500)).max(0),int(.02*SR));env=uniform_filter1d(env,int(.03*SR));duck=1-.42*np.clip(env/.30,0,1)
 bass=signal.sosfiltfilt(signal.butter(2,220,'low',fs=SR,output='sos'),song);song=bass+(song-bass)*duck
-f=np.ones(N);m=int(.12*SR);f[-m:]=np.cos(np.linspace(0,np.pi/2,m))
+f=np.ones(N);m=int(.02*SR);f[-m:]=np.cos(np.linspace(0,np.pi/2,m))
 def master(x):
     y=np.tanh(x*.9)/.9;pk=np.abs(y).max(0);w=int(.004*SR);g=np.minimum(1,.72/np.maximum(maximum_filter1d(pk,2*w),1e-9));return y*uniform_filter1d(g,w)
 A,Bq=.215,.74

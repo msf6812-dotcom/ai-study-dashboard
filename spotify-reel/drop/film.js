@@ -84,7 +84,10 @@ function finger(c,t,st){const p=FK||(FK=path());let i=0;while(i<p.length-2&&p[i+
 // ---------------------------------------------------------------- outside the phone
 const ringAt=(c,x,y,r,p,w,col)=>{if(p<=0||p>=1)return;c.save();c.globalAlpha=(1-p)**2*.9;c.strokeStyle=col;c.lineWidth=lerp(w,1,p);c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.restore();};
 // the hook is readable on frame 0, so it is also the thumbnail, and stays long enough to read
-function hook(c,t){const o=E.inCubic(prog(t,b(3.15),b(3.55)));if(o>=1)return;c.save();c.globalAlpha=1-o;c.translate(540,425-o*120);const k=1+.05*M.ring(t-T.slam,2.5,7);c.scale(k,k);c.font=font(136,800,'UI');c.textAlign='center';['Wait for','the drop'].forEach((l,i)=>{const w=c.measureText(l).width+76,y=i*160;c.fillStyle=i?C.mint:'#fff';M.rrect(c,-w/2,y-119,w,166,38);c.fill();c.fillStyle='#06120c';c.fillText(l,0,y+8);});c.restore();}
+function hook(c,t){const o=E.inCubic(prog(t,b(3.15),b(3.55)));if(o>=1)return;c.save();c.globalAlpha=1-o;c.translate(540,425-o*120);const k=1+.05*M.ring(t-T.slam,2.5,7);c.scale(k,k);c.font=font(136,800,'UI');c.textAlign='center';c.fillStyle='#fff';
+  // no box: a soft dark falloff behind the words keeps them readable over the covers
+  const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(2,14,8,.72)');g.addColorStop(.55,'rgba(2,14,8,.42)');g.addColorStop(1,'rgba(2,14,8,0)');c.save();c.translate(0,35);c.scale(620,330);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=36;['Wait for','the drop'].forEach((l,i)=>c.fillText(l,0,i*142));c.restore();}
 // the last half second flies the covers into the exact pose of frame 0, so a replay has no visible seam
 function loopIn(c,t){const q=prog(t,20.42,21);if(q<=0)return;const e=E.outCubic(q);for(let i=0;i<22;i++){const p=.16+.84*prog(0,-.05,T.slam-.16*hash01(i,6)*.6),a=i*2.399+1.6*p+.4*hash01(i,2)-(1-e)*.9,R=lerp(330+560*hash01(i,3),0,Math.pow(p,3.2))*lerp(2.9,1,e),s=lerp(430+260*hash01(i,5),90,Math.pow(p,1.5))*lerp(1.5,1,e);c.save();c.translate(540+Math.cos(a)*R,905+Math.sin(a)*R*1.55);c.rotate((1-p)*(hash01(i,9)-.5)*2.2+(1-e)*.5);cover(c,i%14,0,0,s,s*.1);c.restore();}}
 function opening(c,t){if(t>b(4.3))return;   // covers rush in from every side and slam into the logo
